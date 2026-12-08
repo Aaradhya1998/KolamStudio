@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolam Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --geru: #3a1410;      /* ground: the red-ochre floor wash */
+    --geru-deep: #2a0e0b;
+    --rice: #f4eee2;      /* rice-flour lines */
+    --rice-dim: #cdbfa8;
+    --kumkum: #d2423a;    /* dots and the one accent */
+    --focus: #ffc857;
+    --radius: 14px;
+    --serif: "Fraunces", Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(120% 80% at 70% 0%, #4a1b16 0%, var(--geru) 45%, var(--geru-deep) 100%);
+    color: var(--rice);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+
+  header {
+    padding: 36px clamp(20px, 5vw, 64px) 8px;
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.01em; margin: 0;
+  }
+  header p { margin: 0; color: var(--rice-dim); font-size: 0.95rem; }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(260px, 320px) 1fr;
+    gap: clamp(20px, 3vw, 40px);
+    padding: 24px clamp(20px, 5vw, 64px) 64px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+
+  /* Controls */
+  form {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid rgba(244,238,226,0.12);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: grid; gap: 22px;
+    position: sticky; top: 16px;
+  }
+  .field > label, .field > .legend {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-weight: 600; font-size: 0.95rem; margin-bottom: 8px;
+  }
+  .value { font-variant-numeric: tabular-nums; color: var(--rice-dim); font-weight: 400; }
+  .hint { color: var(--rice-dim); font-size: 0.85rem; margin: 6px 0 0; }
+
+  input[type=range] { width: 100%; accent-color: var(--kumkum); }
+  input[type=number], select {
+    width: 100%; font: inherit; color: var(--rice);
+    background: rgba(0,0,0,0.25); border: 1px solid rgba(244,238,226,0.2);
+    border-radius: 10px; padding: 9px 12px;
+  }
+
+  .segmented { display: grid; gap: 6px; }
+  .segmented label {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(244,238,226,0.16); font-size: 0.95rem;
+  }
+  .segmented input { accent-color: var(--kumkum); margin: 0; }
+  .segmented label:has(input:checked) { border-color: var(--kumkum); background: rgba(210,66,58,0.14); }
+  .check { display: flex; gap: 10px; align-items: center; cursor: pointer; font-size: 0.95rem; }
+  .check input { accent-color: var(--kumkum); width: 18px; height: 18px; }
+
+  .primary {
+    font: inherit; font-weight: 600; color: var(--geru-deep);
+    background: var(--rice); border: 0; border-radius: 999px;
+    padding: 14px 18px; cursor: pointer; transition: transform .15s ease, background .15s ease;
+  }
+  .primary:hover { background: #fff; }
+  .primary:active { transform: translateY(1px); }
+  .primary:disabled { opacity: .55; cursor: progress; }
+
+  /* Output */
+  .status { min-height: 1.5em; color: var(--rice-dim); font-size: 0.85rem; margin: 0 0 12px; }
+  .status.error { color: #ffb4a8; }
+  .grid {
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  }
+  .card {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(244,238,226,0.12);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card svg { width: 100%; height: auto; display: block; background: var(--geru-deep); border-radius: 10px; cursor: zoom-in; }
+  .meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--rice-dim); }
+  .actions { display: flex; gap: 8px; }
+  .small {
+    font: inherit; font-size: 0.85rem; color: var(--rice);
+    background: transparent; border: 1px solid rgba(244,238,226,0.3);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer;
+  }
+  .small:hover { border-color: var(--rice); }
+  .small[aria-pressed="true"] { background: var(--kumkum); border-color: var(--kumkum); color: #fff; }
+
+  .empty {
+    grid-column: 1 / -1; border: 1px dashed rgba(244,238,226,0.25);
+    border-radius: var(--radius); padding: 48px 24px; text-align: center; color: var(--rice-dim);
+  }
+  .empty strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.4rem; color: var(--rice); margin-bottom: 6px; }
+
+  dialog#zoom {
+    padding: 18px;
+    border: 1px solid rgba(244,238,226,0.2);
+    border-radius: var(--radius);
+    background: var(--geru-deep);
+    color: var(--rice);
+    max-width: 92vw;
+    max-height: 92vh;
+  }
+  dialog#zoom::backdrop { background: rgba(15, 5, 4, 0.82); }
+  .zoom-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 0.9rem; color: var(--rice-dim); }
+  .zoom-body svg { width: min(86vw, 86vh); height: min(86vw, 86vh); display: block; border-radius: 10px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Kolam Studio</h1>
+  <p>Generate and download one-stroke pulli kolams on a diamond grid.</p>
+</header>
+
+<main>
+  <form id="controls" aria-label="Design settings">
+    <div class="field">
+      <label for="n">Dots per side <span class="value" id="n-out">19</span></label>
+      <input type="range" id="n" min="3" max="29" step="2" value="19" aria-describedby="n-hint">
+      <p class="hint" id="n-hint">Odd numbers only. 19 is the dataset size.</p>
+    </div>
+
+    <div class="field">
+      <label for="count">How many designs</label>
+      <input type="number" id="count" min="1" max="24" value="6">
+    </div>
+
+    <fieldset class="field segmented" style="border:0;padding:0;margin:0">
+      <legend class="legend">Symmetry</legend>
+      <label><input type="radio" name="symmetry" value="d2" checked> Mirror (left-right and top-bottom)</label>
+      <label><input type="radio" name="symmetry" value="rot"> Rotation only</label>
+    </fieldset>
+
+    <fieldset class="field segmented" style="border:0;padding:0;margin:0">
+      <legend class="legend">Style source</legend>
+      <label><input type="radio" name="method" value="learned" checked> Learned from dataset</label>
+      <label><input type="radio" name="method" value="uniform"> Random baseline</label>
+    </fieldset>
+
+    <label class="check">
+      <input type="checkbox" id="single" checked>
+      Only single unbroken lines
+    </label>
+
+    <button type="submit" class="primary" id="go">Generate designs</button>
+  </form>
+
+  <section aria-live="polite" aria-label="Results">
+    <p class="status" id="status">Set a size and press Generate.</p>
+    <div class="grid" id="results">
+      <div class="empty">
+        <strong>No designs yet</strong>
+        Generated kolams appear here. Like the ones you favour, then generate again to lean toward them.
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="zoom" aria-label="Enlarged kolam">
+  <div class="zoom-top">
+    <span id="zoom-cap"></span>
+    <button type="button" class="small" id="zoom-close">Close</button>
+  </div>
+  <div class="zoom-body" id="zoom-body"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const liked = new Map();   // key -> design, kept across generations
+  let counter = 0;
+
+  const nInput = $("n"), nOut = $("n-out");
+  nInput.addEventListener("input", () => nOut.textContent = nInput.value);
+
+  const zoom = $("zoom");
+  function openZoom(design) {
+    $("zoom-body").innerHTML = design.svg;
+    $("zoom-cap").textContent = `${design.n} dots per side · ${design.lines} loop${design.lines === 1 ? "" : "s"} · Esc to close`;
+    zoom.showModal();
+  }
+  $("zoom-close").addEventListener("click", () => zoom.close());
+  zoom.addEventListener("click", (e) => { if (e.target === zoom) zoom.close(); });
+  zoom.addEventListener("close", () => {
+    $("zoom-body").replaceChildren();
+    $("zoom-cap").textContent = "";
+  });
+
+  function setStatus(text, isError = false) {
+    const el = $("status");
+    el.textContent = text;
+    el.classList.toggle("error", isError);
+  }
+
+  function readSettings() {
+    return {
+      n: Number(nInput.value),
+      count: Math.min(24, Math.max(1, Number($("count").value) || 1)),
+      symmetry: document.querySelector('input[name="symmetry"]:checked').value,
+      method: document.querySelector('input[name="method"]:checked').value,
+      single_stroke: $("single").checked,
+      // Liked designs are sent as their wall choices so the model can lean toward them.
+      liked: [...liked.values()].map(d => ({ n: d.n, choices: d.choices })),
+    };
+  }
+
+  function download(design) {
+    const blob = new Blob([design.svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement("a"), {
+      href: url, download: `kolam-n${design.n}-${design.id}.svg`,
+    });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function card(design) {
+    const figure = document.createElement("article");
+    figure.className = "card";
+    figure.innerHTML = design.svg;   // SVG comes from our own backend
+    const svg = figure.querySelector("svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `One-stroke kolam, ${design.n} dots per side`);
+    svg.addEventListener("click", () => openZoom(design));
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `<span>${design.n} dots · ${design.lines} loop${design.lines === 1 ? "" : "s"}</span>`;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const like = document.createElement("button");
+    like.type = "button";
+    like.className = "small";
+    const setLike = () => {
+      const on = liked.has(design.id);
+      like.textContent = on ? "Liked" : "Like";
+      like.setAttribute("aria-pressed", String(on));
+    };
+    like.addEventListener("click", () => {
+      liked.has(design.id) ? liked.delete(design.id) : liked.set(design.id, design);
+      setLike();
+      setStatus(liked.size
+        ? `${liked.size} liked. Generate again to lean toward them.`
+        : "No likes. Generation uses the dataset only.");
+    });
+    setLike();
+
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "small";
+    save.textContent = "Download SVG";
+    save.addEventListener("click", () => download(design));
+
+    actions.append(like, save);
+    figure.append(meta, actions);
+    return figure;
+  }
+
+  function renderEmpty(message) {
+    const box = document.createElement("div");
+    box.className = "empty";
+    box.innerHTML = `<strong>No designs</strong>`;
+    const p = document.createElement("span");
+    p.textContent = message;
+    box.append(p);
+    $("results").replaceChildren(box);
+  }
+
+  $("controls").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const settings = readSettings();
+    const button = $("go");
+    button.disabled = true;
+    setStatus("Drawing designs. Single-line search can take a few seconds per design.");
+
+    try {
+      const res = await fetch("/api/v1/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      if (!res.ok) {
+        let detail = "";
+        try { detail = (await res.json()).detail || ""; } catch (_) {}
+        throw new Error(detail || `Server returned ${res.status}.`);
+      }
+      const data = await res.json();
+      const designs = (data.designs || []).map(d => ({ ...d, id: `d${++counter}`, n: settings.n }));
+
+      if (designs.length === 0) {
+        renderEmpty("No single-line design was found in the time limit. Try a smaller size, or turn off the single-line option.");
+        setStatus("Nothing found.", true);
+        return;
+      }
+      $("results").replaceChildren(...designs.map(card));
+      const short = designs.length < settings.count
+        ? ` Found ${designs.length} of ${settings.count} requested.` : "";
+      setStatus(`${designs.length} designs at ${settings.n} dots.${short}`);
+    } catch (err) {
+      renderEmpty("The designs could not be generated. Check the server is running.");
+      setStatus(`Error: ${err.message}`, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

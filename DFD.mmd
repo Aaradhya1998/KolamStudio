@@ -1,0 +1,17 @@
+flowchart LR
+    U([User]) -->|dot size N, count, symmetry, single-stroke flag| UI[Web page<br/>frontend/index.html]
+    UI -->|POST /api/v1/generate| API[FastAPI backend<br/>backend/main.py]
+    API -->|choices, SVG| UI
+    UI -->|rendered designs| U
+
+    CSV[(data/raw/*.csv<br/>Kaggle dataset)] -->|x,y rows| P[Parser<br/>backend/dataset.py]
+    P -->|meeting-point visits| L[Learner<br/>backend/learner.py]
+    L -->|counts per zone, parity| M[(models/diamond_model.json)]
+    M -->|probabilities| G[Generator + search<br/>backend/learner.py]
+    API --> G
+    G -->|choices: 0 cross, 1 vertical, 2 horizontal| E[Trace and render<br/>backend/engine.py]
+    E -->|loops, SVG, PNG| API
+
+    CSV -->|held-out 20%| EV[Evaluation scripts<br/>outputs/step5*/eval.py]
+    EV -->|tables, PNGs| R[(outputs/)]
+    M --> EV
