@@ -19,7 +19,7 @@ Tests: `python -m pytest -v`
 
 ## Data flow
 
-See `docs/dfd.mmd` (Mermaid; renders on GitHub or with a Mermaid viewer extension).
+See `docs/dfd.mmd`
 
 ```mermaid
 flowchart LR
